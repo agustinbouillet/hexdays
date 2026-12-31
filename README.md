@@ -10,6 +10,11 @@ La solución consiste en representar a la semana como un byte. Donde tenemos och
 |---|---|---|---|---|---|---|---|
 | Todos | Sáb | Vie | Jue | Mié | Mar | Lun | Dom |
 
+## Versión
+
+1.1
+
+
 ## Ejemplos
 
 Suponiendo que se deseen seleccionar los días: lunes, martes y jueves. El numero hexadecimal se compone del siguiente modo.

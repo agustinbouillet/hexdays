@@ -1,52 +1,64 @@
 var hexdays = {
+  version: "1.1",
   /**
-   * One byte as hex number.
-   * @param  {string|integer}  value Hex number
-   * @return {Boolean}
+   * Verifica que el valor sea un número hexadecimal de 1 o 2 dígitos.
+   * @param  {string}  value Número hexadecimal (ej. "A", "ff")
+   * @return {boolean}
    */
-  isHex: function(value){
-    const regex = /^[a-fA-F0-9]{1,2}$/;
-    return (regex.exec(value) !== null)? true: false;
+  isHex: function (value) {
+    if (typeof value !== 'string') {
+      return false;
+    }
+    return /^[a-fA-F0-9]{1,2}$/.test(value);
   },
-  toNumbers: function(value){
-    if(!value){
+
+  /**
+   * Convierte el arreglo de días a números.
+   * @param  {Array}      value Arreglo de días
+   * @return {Array|null} Arreglo de números o null si no es un arreglo
+   */
+  toNumbers: function (value) {
+    if (!Array.isArray(value)) {
       return null;
     }
     return value.map(Number);
   },
-  validateInput: function(value){
-    const not_in_rage = function(e){
-      return (![0, 1, 2, 3, 4, 5, 6, 7].includes(parseInt(e)))? true: false;
-    };
 
-    const not_integer = function(e){
-      return (!Number.isInteger(parseFloat(e))) ? true : false;
-    };
-
-    if ((typeof value === 'undefined') || (!Array.isArray(value)) || 
-        (value.length == 0)) {
-      return null;
-    } else if(value.some(not_integer)){
-      return null;
-    } else if(value.some(not_in_rage)){
-      return null;
+  /**
+   * Valida que el arreglo contenga solo enteros entre 0 y 7.
+   * @param  {Array}   value Arreglo de días
+   * @return {boolean}
+   */
+  validateInput: function (value) {
+    if (!Array.isArray(value) || value.length === 0) {
+      return false;
     }
 
-    return true;
+    return value.every(function (e) {
+      // Acepta números o cadenas de solo dígitos (ej. "3"), pero no
+      // "3abc", "", "0x3" o null
+      const isDigits = typeof e === 'string' && /^\d+$/.test(e);
+      const n = isDigits ? Number(e) : e;
+      return Number.isInteger(n) && n >= 0 && n <= 7;
+    });
   },
+
+  /**
+   * Codifica un arreglo de días (0 a 7) en un hexadecimal de 2 dígitos.
+   * @param  {Array}       days Arreglo de días
+   * @return {string|null} Hexadecimal de 2 dígitos, o null si la entrada
+   *                       no es válida
+   */
   encode: function (days) {
     if (!this.validateInput(days)) {
       return null;
     }
 
+    const numbers = this.toNumbers(days);
     var bin = [];
 
     for (var i of Array(8).keys()) {
-      if (this.toNumbers(days).includes(i)) {
-        bin.push(1);
-      } else {
-        bin.push(0);
-      }
+      bin.push(numbers.includes(i) ? 1 : 0);
     }
     bin.reverse();
 
@@ -55,8 +67,18 @@ var hexdays = {
 
     return hexa.padStart(2, "0");
   },
+
+  /**
+   * Decodifica un hexadecimal de 1 o 2 dígitos en un arreglo de días.
+   * @param  {string}     hex Número hexadecimal
+   * @return {Array|null} Arreglo de días (0 a 7), o null si la entrada
+   *                      no es válida
+   */
   decode: function (hex) {
-    if(!this.isHex(hex)){
+    if (typeof hex === 'string') {
+      hex = hex.trim();
+    }
+    if (!this.isHex(hex)) {
       return null;
     }
 
@@ -65,8 +87,8 @@ var hexdays = {
     bin_to_list.reverse();
 
     var days = [];
-    for (var i in bin_to_list) {
-      if (bin_to_list[i] == 1) {
+    for (var i = 0; i < bin_to_list.length; i++) {
+      if (bin_to_list[i] === "1") {
         days.push(i);
       }
     }
